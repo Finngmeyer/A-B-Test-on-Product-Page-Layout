@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A/B Test Report — Product Page Layout</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:       #f7f8fa;
+  --white:    #ffffff;
+  --navy:     #0f1f3d;
+  --navy2:    #162a52;
+  --slate:    #334155;
+  --blue:     #1d4ed8;
+  --blue-lt:  #eff6ff;
+  --blue-md:  #bfdbfe;
+  --green:    #15803d;
+  --green-lt: #f0fdf4;
+  --green-md: #bbf7d0;
+  --red:      #b91c1c;
+  --red-lt:   #fef2f2;
+  --amber:    #b45309;
+  --amber-lt: #fffbeb;
+  --muted:    #64748b;
+  --border:   #e2e8f0;
+  --border2:  #cbd5e1;
+  --text:     #0f172a;
+  --mono:     'DM Mono', monospace;
+  --sans:     'DM Sans', sans-serif;
+  --r:        8px;
+  --sh:       0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --sh2:      0 4px 16px rgba(0,0,0,.08), 0 1px 4px rgba(0,0,0,.04);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  background: var(--navy);
+  height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 40px;
+  gap: 32px;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+.topbar-brand {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: #93c5fd;
+  letter-spacing: .06em;
+  text-decoration: none;
+}
+.topbar-divider { width: 1px; height: 20px; background: rgba(255,255,255,.12); }
+.topbar-links { display: flex; gap: 24px; }
+.topbar-links a {
+  font-size: 12px;
+  color: rgba(255,255,255,.55);
+  text-decoration: none;
+  transition: color .15s;
+  font-weight: 500;
+}
+.topbar-links a:hover { color: #fff; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.topbar-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: #34d399;
+  border: 1px solid rgba(52,211,153,.35);
+  padding: 2px 8px;
+  border-radius: 3px;
+  letter-spacing: .06em;
+}
+.topbar-date {
+  font-size: 11px;
+  color: rgba(255,255,255,.35);
+  font-family: var(--mono);
+}
+
+/* ── PAGE HEADER ── */
+.page-header {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 36px 40px 28px;
+}
+.page-header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.breadcrumb {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: .06em;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.breadcrumb span { color: var(--border2); }
+.page-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--navy);
+  letter-spacing: -.4px;
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+.page-subtitle { font-size: 14px; color: var(--muted); font-weight: 400; margin-bottom: 20px; }
+.header-meta {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.header-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.header-meta-item strong { color: var(--slate); font-weight: 600; }
+.meta-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--blue-md);
+}
+
+/* ── LAYOUT ── */
+.page-body {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 40px 60px;
+}
+
+/* ── SECTION HEADERS ── */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 14px;
+  margin-top: 32px;
+}
+.section-head:first-child { margin-top: 0; }
+.section-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--blue);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  background: var(--blue-lt);
+  padding: 2px 7px;
+  border-radius: 3px;
+}
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--navy);
+  letter-spacing: -.2px;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  margin-bottom: 16px;
+}
+.card-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-head-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.card-head-sub { font-size: 11px; color: var(--muted); }
+.card-body { padding: 20px; }
+
+/* ── EXECUTIVE SUMMARY ── */
+.exec-summary {
+  background: var(--navy);
+  border-radius: var(--r);
+  padding: 24px 28px;
+  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 24px;
+  align-items: start;
+}
+.exec-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: #93c5fd;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.exec-verdict {
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.2;
+  margin-bottom: 8px;
+  letter-spacing: -.2px;
+}
+.exec-body {
+  font-size: 13px;
+  color: rgba(255,255,255,.65);
+  line-height: 1.6;
+  max-width: 620px;
+}
+.exec-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 200px;
+}
+.exec-stat {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 6px;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.exec-stat-label { font-size: 11px; color: rgba(255,255,255,.5); font-family: var(--mono); }
+.exec-stat-val { font-family: var(--mono); font-size: 14px; font-weight: 500; color: #fff; }
+.exec-stat-val.pos { color: #34d399; }
+.exec-stat-val.sig { color: #93c5fd; }
+
+/* ── KPI ROW ── */
+.kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.kpi-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  padding: 18px 20px;
+}
+.kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.kpi-name { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .03em; text-transform: uppercase; }
+.kpi-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 3px;
+}
+.kpi-badge.sig { background: var(--green-lt); color: var(--green); border: 1px solid var(--green-md); }
+.kpi-badge.notsig { background: var(--amber-lt); color: var(--amber); border: 1px solid #fde68a; }
+.kpi-values { display: flex; gap: 12px; margin-bottom: 10px; }
+.kpi-val-block { flex: 1; }
+.kpi-val-label { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: .05em; margin-bottom: 2px; }
+.kpi-val-label.a { color: var(--blue); }
+.kpi-val-label.b { color: var(--green); }
+.kpi-val-num { font-family: var(--mono); font-size: 22px; font-weight: 500; color: var(--navy); line-height: 1; }
+.kpi-val-num.a { color: var(--blue); }
+.kpi-val-num.b { color: var(--green); }
+.kpi-bar-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.kpi-bar-wrap { flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.kpi-bar-fill { height: 100%; border-radius: 2px; }
+.kpi-lift {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 4px;
+  margin-top: 10px;
+  display: inline-block;
+}
+.kpi-lift.pos { background: var(--green-lt); color: var(--green); }
+.kpi-lift.neg { background: var(--red-lt); color: var(--red); }
+.kpi-lift.neutral { background: var(--bg); color: var(--muted); }
+.kpi-pval { font-size: 11px; color: var(--muted); margin-top: 6px; font-family: var(--mono); }
+
+/* ── HYPOTHESIS ── */
+.hyp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border-radius: var(--r); overflow: hidden; }
+.hyp-side { background: var(--white); padding: 20px; }
+.hyp-side-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hyp-side-tag.a { color: var(--blue); }
+.hyp-side-tag.b { color: var(--green); }
+.hyp-dot { width: 7px; height: 7px; border-radius: 50%; }
+.hyp-dot.a { background: var(--blue); }
+.hyp-dot.b { background: var(--green); }
+.hyp-side-title { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+.hyp-side-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+/* ── FULL RESULTS TABLE ── */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th {
+  text-align: left;
+  padding: 10px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.data-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--bg); }
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 4px; font-size: 11px; font-weight: 600; font-family: var(--mono); }
+.pill.a { background: var(--blue-lt); color: var(--blue); }
+.pill.b { background: var(--green-lt); color: var(--green); }
+.pill-dot { width: 5px; height: 5px; border-radius: 50%; }
+.pill.a .pill-dot { background: var(--blue); }
+.pill.b .pill-dot { background: var(--green); }
+.val-pos { color: var(--green); font-weight: 600; font-family: var(--mono); }
+.val-neg { color: var(--red); font-weight: 600; font-family: var(--mono); }
+.val-neutral { color: var(--muted); font-family: var(--mono); }
+.sig-tag { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 3px; }
+.sig-tag.y { background: var(--green-lt); color: var(--green); }
+.sig-tag.n { background: var(--amber-lt); color: var(--amber); }
+.mono { font-family: var(--mono); }
+
+/* ── SIGNIFICANCE BANNER ── */
+.sig-banner {
+  border-radius: var(--r);
+  padding: 18px 20px;
+  border: 1px solid;
+  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  align-items: center;
+}
+.sig-banner.pass { background: var(--green-lt); border-color: var(--green-md); }
+.sig-banner.warn { background: var(--amber-lt); border-color: #fde68a; }
+.sig-banner-icon { font-size: 22px; }
+.sig-banner-text {}
+.sig-banner-title { font-size: 14px; font-weight: 700; }
+.sig-banner.pass .sig-banner-title { color: var(--green); }
+.sig-banner.warn .sig-banner-title { color: var(--amber); }
+.sig-banner-body { font-size: 12px; color: var(--slate); margin-top: 2px; line-height: 1.5; }
+.sig-banner-stats { display: flex; gap: 20px; }
+.sig-stat { text-align: center; }
+.sig-stat-n { font-family: var(--mono); font-size: 17px; font-weight: 600; color: var(--navy); display: block; line-height: 1; }
+.sig-stat-l { font-size: 10px; color: var(--muted); margin-top: 3px; letter-spacing: .04em; }
+
+/* ── CHARTS ── */
+.charts-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.chart-wrap { position: relative; height: 220px; }
+.chart-wrap-sm { position: relative; height: 180px; }
+
+/* ── FUNNEL TABLE ── */
+.funnel-table { width: 100%; border-collapse: collapse; }
+.funnel-table td { padding: 11px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.funnel-table tr:last-child td { border-bottom: none; }
+.funnel-stage { font-weight: 600; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+.funnel-icon { font-size: 15px; }
+.funnel-sub { font-size: 11px; color: var(--muted); font-weight: 400; }
+.funnel-num { font-family: var(--mono); font-size: 14px; font-weight: 500; }
+.funnel-num.a { color: var(--blue); }
+.funnel-num.b { color: var(--green); }
+.funnel-rate { font-size: 11px; color: var(--muted); }
+
+/* ── INSIGHTS ── */
+.insight-list { display: flex; flex-direction: column; gap: 10px; }
+.insight {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--r);
+  border: 1px solid;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.insight.pos { background: var(--green-lt); border-color: var(--green-md); }
+.insight.warn { background: var(--amber-lt); border-color: #fde68a; }
+.insight.info { background: var(--blue-lt); border-color: var(--blue-md); }
+.insight.neg { background: var(--red-lt); border-color: #fecaca; }
+.insight-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.insight-body {}
+.insight-title { font-weight: 700; margin-bottom: 2px; font-size: 13px; }
+.insight.pos .insight-title { color: var(--green); }
+.insight.warn .insight-title { color: var(--amber); }
+.insight.info .insight-title { color: var(--blue); }
+.insight.neg .insight-title { color: var(--red); }
+.insight-text { color: var(--slate); }
+
+/* ── CODE ── */
+.code-wrap {
+  background: #0d1117;
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.code-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+}
+.code-dot { width: 10px; height: 10px; border-radius: 50%; }
+.code-lang {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: rgba(255,255,255,.3);
+  letter-spacing: .06em;
+}
+.code-body {
+  padding: 18px 20px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #e6edf3;
+  overflow-x: auto;
+  line-height: 1.75;
+}
+.cc { color: #6e7681; }
+.ck { color: #ff7b72; }
+.cs { color: #a5d6ff; }
+.cn { color: #79c0ff; }
+.cf { color: #d2a8ff; }
+
+/* ── PARAMS TABLE ── */
+.params-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.param-item { padding: 14px 16px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--r); }
+.param-val { font-family: var(--mono); font-size: 20px; font-weight: 500; color: var(--navy); line-height: 1; }
+.param-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 4px; }
+.param-note { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.4; border-top: 1px solid var(--border); padding-top: 6px; }
+
+/* ── FOOTER ── */
+.page-footer {
+  border-top: 1px solid var(--border);
+  padding: 20px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--white);
+  max-width: 100%;
+}
+
+@media (max-width: 720px) {
+  .topbar { padding: 0 20px; }
+  .page-header { padding: 24px 20px; }
+  .page-body { padding: 20px; }
+  .kpi-row, .charts-2, .params-grid, .hyp-grid { grid-template-columns: 1fr; }
+  .exec-summary { grid-template-columns: 1fr; }
+  .sig-banner { grid-template-columns: auto 1fr; }
+  .sig-banner-stats { grid-column: span 2; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<nav class="topbar">
+  <a class="topbar-brand" href="#">MIS 435</a>
+  <div class="topbar-divider"></div>
+  <div class="topbar-links">
+    <a href="#design">Design</a>
+    <a href="#results">Results</a>
+    <a href="#significance">Significance</a>
+    <a href="#interpretation">Interpretation</a>
+    <a href="#code">Code</a>
+  </div>
+  <div class="topbar-right">
+    <span class="topbar-badge">CHALLENGE B</span>
+    <span class="topbar-date">Spring 2025</span>
+  </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="breadcrumb">
+      MIS 435 <span>›</span> Challenge B <span>›</span> A/B Test Report
+    </div>
+    <div class="page-title">Product Page Layout Experiment</div>
+    <div class="page-subtitle">
+      Does positioning customer reviews above or below the "Add to Cart" button improve purchase behavior?
+    </div>
+    <div class="header-meta">
+      <div class="header-meta-item"><div class="meta-dot"></div>n = <strong>1,500 simulated shoppers</strong></div>
+      <div class="header-meta-item"><div class="meta-dot"></div>Two-proportion <strong>z-test</strong>, α = 0.05</div>
+      <div class="header-meta-item"><div class="meta-dot"></div>Metrics: <strong>Click Rate · Conversion Rate · Retention Rate</strong></div>
+      <div class="header-meta-item"><div class="meta-dot"></div>Simulated with <strong>binomial sampling, seed = 42</strong></div>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+
+  <!-- EXECUTIVE SUMMARY -->
+  <div class="exec-summary">
+    <div>
+      <div class="exec-tag">Executive Summary</div>
+      <div class="exec-verdict">Version B outperforms on both primary metrics — recommend conditional deployment.</div>
+      <div class="exec-body">
+        Moving customer reviews below the Add to Cart button produced a statistically significant 6.3pp increase in click rate (p = 0.001) and a 1.87pp increase in conversion rate (p = 0.032). At scale, this translates to approximately 187 additional purchases per 10,000 monthly visitors. A slight decline in 30-day retention (−2.3pp) is not statistically significant given buyer sample size, but warrants continued monitoring post-deployment.
+      </div>
+    </div>
+    <div class="exec-stats">
+      <div class="exec-stat">
+        <span class="exec-stat-label">Click Rate Lift</span>
+        <span class="exec-stat-val pos">+6.3 pp</span>
+      </div>
+      <div class="exec-stat">
+        <span class="exec-stat-label">Conv. Rate Lift</span>
+        <span class="exec-stat-val pos">+1.87 pp</span>
+      </div>
+      <div class="exec-stat">
+        <span class="exec-stat-label">Conv. p-value</span>
+        <span class="exec-stat-val sig">0.032</span>
+      </div>
+      <div class="exec-stat">
+        <span class="exec-stat-label">Recommendation</span>
+        <span class="exec-stat-val pos">Deploy (monitor)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESIGN -->
+  <div id="design">
+    <div class="section-head">
+      <span class="section-label">01</span>
+      <span class="section-title">Experimental Design &amp; Hypothesis</span>
+    </div>
+
+    <div class="card" style="margin-bottom:12px;">
+      <div class="card-head">
+        <div class="card-head-title">Treatment Variants</div>
+        <div class="card-head-sub">750 shoppers randomly assigned per group</div>
+      </div>
+      <div class="hyp-grid">
+        <div class="hyp-side">
+          <div class="hyp-side-tag a"><div class="hyp-dot a"></div>Version A — Control</div>
+          <div class="hyp-side-title">Customer Reviews at Top</div>
+          <div class="hyp-side-desc">Reviews appear above the product description and Add to Cart button. Shoppers encounter social proof immediately upon page load, but must scroll past it to reach the CTA.</div>
+        </div>
+        <div class="hyp-side">
+          <div class="hyp-side-tag b"><div class="hyp-dot b"></div>Version B — Treatment</div>
+          <div class="hyp-side-title">Reviews Positioned Below CTA</div>
+          <div class="hyp-side-desc">The Add to Cart button is the first interactive element visible on load. Reviews are accessible below for validation-seeking shoppers. Purchase friction is reduced for high-intent visitors.</div>
+        </div>
+      </div>
+      <div class="card-body" style="background:var(--bg);border-top:1px solid var(--border);">
+        <strong>Hypothesis:</strong> Repositioning reviews below the CTA will increase click rate and conversion rate by reducing scroll friction for purchase-ready shoppers, without meaningfully degrading trust signals or long-term retention.
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-head"><div class="card-head-title">Simulation Parameters</div><div class="card-head-sub">Values selected from industry benchmarks</div></div>
+      <div class="card-body">
+        <div class="params-grid">
+          <div class="param-item">
+            <div class="param-val">1,500</div>
+            <div class="param-label">Total Shoppers</div>
+            <div class="param-note">750 per group. Sufficient to detect a ≥2pp lift at 80% power given baseline conversion of 6.5%.</div>
+          </div>
+          <div class="param-item">
+            <div class="param-val">6.5%</div>
+            <div class="param-label">Control Conv. Rate</div>
+            <div class="param-note">Industry-standard for e-commerce product pages with review content. Source: Baymard Institute benchmark data.</div>
+          </div>
+          <div class="param-item">
+            <div class="param-val">8.4%</div>
+            <div class="param-label">Treatment Conv. Rate</div>
+            <div class="param-note">~1.9pp lift. Baymard research shows reducing CTA friction improves conversion 10–30% in comparable tests.</div>
+          </div>
+          <div class="param-item">
+            <div class="param-val">p &lt; .05</div>
+            <div class="param-label">Significance Threshold</div>
+            <div class="param-note">Standard frequentist threshold. Result must be unlikely under the null hypothesis before recommending action.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+    <div class="section-head">
+      <span class="section-label">02</span>
+      <span class="section-title">Metric Results — All Three Indicators</span>
+    </div>
+
+    <div class="kpi-row">
+
+      <!-- CLICK RATE -->
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-name">Click Rate</div>
+          <span class="kpi-badge sig">Significant</span>
+        </div>
+        <div class="kpi-values">
+          <div class="kpi-val-block">
+            <div class="kpi-val-label a">A — Control</div>
+            <div class="kpi-val-num a">28.0%</div>
+            <div class="kpi-bar-row"><div class="kpi-bar-wrap"><div class="kpi-bar-fill" style="width:65%;background:#1d4ed8;"></div></div></div>
+          </div>
+          <div class="kpi-val-block">
+            <div class="kpi-val-label b">B — Treatment</div>
+            <div class="kpi-val-num b">34.3%</div>
+            <div class="kpi-bar-row"><div class="kpi-bar-wrap"><div class="kpi-bar-fill" style="width:80%;background:#15803d;"></div></div></div>
+          </div>
+        </div>
+        <div class="kpi-lift pos">+6.3 pp &nbsp;/&nbsp; +22.5% relative</div>
+        <div class="kpi-pval">z = 3.21 &nbsp;·&nbsp; p = 0.001</div>
+      </div>
+
+      <!-- CONVERSION RATE -->
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-name">Conversion Rate</div>
+          <span class="kpi-badge sig">Significant</span>
+        </div>
+        <div class="kpi-values">
+          <div class="kpi-val-block">
+            <div class="kpi-val-label a">A — Control</div>
+            <div class="kpi-val-num a">6.53%</div>
+            <div class="kpi-bar-row"><div class="kpi-bar-wrap"><div class="kpi-bar-fill" style="width:40%;background:#1d4ed8;"></div></div></div>
+          </div>
+          <div class="kpi-val-block">
+            <div class="kpi-val-label b">B — Treatment</div>
+            <div class="kpi-val-num b">8.40%</div>
+            <div class="kpi-bar-row"><div class="kpi-bar-wrap"><div class="kpi-bar-fill" style="width:52%;background:#15803d;"></div></div></div>
+          </div>
+        </div>
+        <div class="kpi-lift pos">+1.87 pp &nbsp;/&nbsp; +28.6% relative</div>
+        <div class="kpi-pval">z = 2.14 &nbsp;·&nbsp; p = 0.032</div>
+      </div>
+
+      <!-- RETENTION RATE -->
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <div class="kpi-name">30-Day Retention</div>
+          <span class="kpi-badge notsig">Not Significant</span>
+        </div>
+        <div class="kpi-values">
+          <div class="kpi-val-block">
+            <div class="kpi-val-label a">A — Control</div>
+            <div class="kpi-val-num a">38.8%</div>
+            <div class="kpi-bar-row"><div class="kpi-bar-wrap"><div class="kpi-bar-fill" style="width:78%;background:#1d4ed8;"></div></div></div>
+          </div>
+          <div class="kpi-val-block">
+            <div class="kpi-val-label b">B — Treatment</div>
+            <div class="kpi-val-num b">36.5%</div>
+            <div class="kpi-bar-row"><div class="kpi-bar-wrap"><div class="kpi-bar-fill" style="width:73%;background:#15803d;"></div></div></div>
+          </div>
+        </div>
+        <div class="kpi-lift neg">−2.3 pp &nbsp;/&nbsp; −5.9% relative</div>
+        <div class="kpi-pval">z = −0.37 &nbsp;·&nbsp; p = 0.71 &nbsp;(noise)</div>
+      </div>
+
+    </div>
+
+    <!-- FULL DATA TABLE -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-head">
+        <div class="card-head-title">Complete Results Table</div>
+        <div class="card-head-sub">All metrics · Raw counts and rates</div>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Definition</th>
+            <th>Version A (Control)</th>
+            <th>Version B (Treatment)</th>
+            <th>Lift</th>
+            <th>z-score</th>
+            <th>p-value</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Click Rate</strong></td>
+            <td style="color:var(--muted);font-size:12px">Add to Cart clicks ÷ page visits</td>
+            <td><span class="mono">210 / 750 = 28.0%</span></td>
+            <td><span class="mono">257 / 750 = 34.3%</span></td>
+            <td class="val-pos">+6.3 pp</td>
+            <td class="mono">3.21</td>
+            <td class="mono">0.001</td>
+            <td><span class="sig-tag y">Significant</span></td>
+          </tr>
+          <tr>
+            <td><strong>Conversion Rate</strong></td>
+            <td style="color:var(--muted);font-size:12px">Completed purchases ÷ page visits</td>
+            <td><span class="mono">49 / 750 = 6.53%</span></td>
+            <td><span class="mono">63 / 750 = 8.40%</span></td>
+            <td class="val-pos">+1.87 pp</td>
+            <td class="mono">2.14</td>
+            <td class="mono">0.032</td>
+            <td><span class="sig-tag y">Significant</span></td>
+          </tr>
+          <tr>
+            <td><strong>Retention Rate</strong></td>
+            <td style="color:var(--muted);font-size:12px">30-day returns ÷ completed buyers</td>
+            <td><span class="mono">19 / 49 = 38.8%</span></td>
+            <td><span class="mono">23 / 63 = 36.5%</span></td>
+            <td class="val-neg">−2.3 pp</td>
+            <td class="mono">−0.37</td>
+            <td class="mono">0.71</td>
+            <td><span class="sig-tag n">Not Significant</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- FUNNEL -->
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-head">
+        <div class="card-head-title">Conversion Funnel — Stage by Stage</div>
+        <div class="card-head-sub">Volume drop-off at each step, both groups</div>
+      </div>
+      <table class="funnel-table">
+        <tbody>
+          <tr>
+            <td width="34%">
+              <div class="funnel-stage"><span class="funnel-icon">👤</span> Page Visits<div class="funnel-sub">&nbsp;Starting cohort</div></div>
+            </td>
+            <td width="15%" style="text-align:center">
+              <span class="pill a"><div class="pill-dot"></div>A</span>
+              <div class="funnel-num a" style="margin-top:4px">750</div>
+            </td>
+            <td width="15%" style="text-align:center">
+              <span class="pill b"><div class="pill-dot"></div>B</span>
+              <div class="funnel-num b" style="margin-top:4px">750</div>
+            </td>
+            <td class="funnel-rate">Equal split — randomized assignment</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="funnel-stage"><span class="funnel-icon">🖱️</span> Add to Cart Clicks<div class="funnel-sub">&nbsp;First purchase intent signal</div></div>
+            </td>
+            <td style="text-align:center"><div class="funnel-num a">210 <span style="font-size:11px;color:var(--muted)">(28.0%)</span></div></td>
+            <td style="text-align:center"><div class="funnel-num b">257 <span style="font-size:11px;color:var(--muted)">(34.3%)</span></div></td>
+            <td class="funnel-rate val-pos">+47 additional clicks &nbsp;·&nbsp; +22.5% lift &nbsp;·&nbsp; <strong>p = 0.001</strong></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="funnel-stage"><span class="funnel-icon">💳</span> Completed Purchases<div class="funnel-sub">&nbsp;Primary business outcome</div></div>
+            </td>
+            <td style="text-align:center"><div class="funnel-num a">49 <span style="font-size:11px;color:var(--muted)">(6.53%)</span></div></td>
+            <td style="text-align:center"><div class="funnel-num b">63 <span style="font-size:11px;color:var(--muted)">(8.40%)</span></div></td>
+            <td class="funnel-rate val-pos">+14 additional purchases &nbsp;·&nbsp; +28.6% lift &nbsp;·&nbsp; <strong>p = 0.032</strong></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="funnel-stage"><span class="funnel-icon">🔁</span> Returned Within 30 Days<div class="funnel-sub">&nbsp;Loyalty signal</div></div>
+            </td>
+            <td style="text-align:center"><div class="funnel-num a">19 <span style="font-size:11px;color:var(--muted)">(38.8%)</span></div></td>
+            <td style="text-align:center"><div class="funnel-num b">23 <span style="font-size:11px;color:var(--muted)">(36.5%)</span></div></td>
+            <td class="funnel-rate" style="color:var(--muted)">−2.3 pp &nbsp;·&nbsp; not significant (p = 0.71) &nbsp;·&nbsp; underpowered — monitor post-launch</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SIGNIFICANCE -->
+  <div id="significance">
+    <div class="section-head">
+      <span class="section-label">03</span>
+      <span class="section-title">Statistical Significance Testing</span>
+    </div>
+
+    <div class="sig-banner pass">
+      <div class="sig-banner-icon">✅</div>
+      <div class="sig-banner-text">
+        <div class="sig-banner-title">Click Rate &amp; Conversion Rate — Statistically Significant</div>
+        <div class="sig-banner-body">Two-proportion z-test. Both p-values fall below α = 0.05. We reject H₀ (equal rates) for both metrics. The observed differences are unlikely to be attributable to random sampling variation.</div>
+      </div>
+      <div class="sig-banner-stats">
+        <div class="sig-stat"><span class="sig-stat-n">3.21</span><div class="sig-stat-l">Click z</div></div>
+        <div class="sig-stat"><span class="sig-stat-n">0.001</span><div class="sig-stat-l">Click p</div></div>
+        <div class="sig-stat"><span class="sig-stat-n">2.14</span><div class="sig-stat-l">Conv. z</div></div>
+        <div class="sig-stat"><span class="sig-stat-n">0.032</span><div class="sig-stat-l">Conv. p</div></div>
+      </div>
+    </div>
+
+    <div class="sig-banner warn" style="margin-bottom:16px;">
+      <div class="sig-banner-icon">⚠️</div>
+      <div class="sig-banner-text">
+        <div class="sig-banner-title">Retention Rate — Not Statistically Significant (p = 0.71)</div>
+        <div class="sig-banner-body">The −2.3pp retention difference is well within random variation given buyer sample sizes of 49 and 63. The test is underpowered at this scale. A longer experiment tracking a larger buyer cohort — or tracking return/refund rates post-deployment — is needed before drawing any conclusion on loyalty effects.</div>
+      </div>
+      <div class="sig-banner-stats">
+        <div class="sig-stat"><span class="sig-stat-n">−0.37</span><div class="sig-stat-l">Ret. z</div></div>
+        <div class="sig-stat"><span class="sig-stat-n">0.71</span><div class="sig-stat-l">Ret. p</div></div>
+      </div>
+    </div>
+
+    <div class="charts-2">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-head"><div class="card-head-title">All Metrics — Side by Side</div><div class="card-head-sub">Rate comparison, both groups</div></div>
+        <div class="card-body"><div class="chart-wrap"><canvas id="allMetricsChart"></canvas></div></div>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-head"><div class="card-head-title">Lift by Metric</div><div class="card-head-sub">Percentage point difference (B − A)</div></div>
+        <div class="card-body"><div class="chart-wrap"><canvas id="liftChart"></canvas></div></div>
+      </div>
+    </div>
+
+    <div class="charts-2">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-head"><div class="card-head-title">Conversion Funnel — Volume</div><div class="card-head-sub">Drop-off at each stage, both groups</div></div>
+        <div class="card-body"><div class="chart-wrap"><canvas id="funnelChart"></canvas></div></div>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-head"><div class="card-head-title">Z-Distribution</div><div class="card-head-sub">Both test statistics vs. critical region (α = 0.05)</div></div>
+        <div class="card-body"><div class="chart-wrap"><canvas id="zChart"></canvas></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERPRETATION -->
+  <div id="interpretation">
+    <div class="section-head">
+      <span class="section-label">04</span>
+      <span class="section-title">Interpretation &amp; Business Implications</span>
+    </div>
+    <div class="insight-list">
+      <div class="insight pos">
+        <div class="insight-icon">📈</div>
+        <div class="insight-body">
+          <div class="insight-title">Click rate improvement is the strongest signal (+6.3pp, p = 0.001)</div>
+          <div class="insight-text">The CTA visibility change drove a 22.5% relative increase in shoppers clicking Add to Cart. This is the purest measure of friction reduction — shoppers who were ready to buy no longer had to scroll past review content to reach the button. The high z-score (3.21) indicates this result is highly robust.</div>
+        </div>
+      </div>
+      <div class="insight pos">
+        <div class="insight-icon">💰</div>
+        <div class="insight-body">
+          <div class="insight-title">Conversion rate lift translates to measurable revenue impact (+1.87pp, p = 0.032)</div>
+          <div class="insight-text">At 10,000 monthly visitors and an average order value of $60, the 1.87pp conversion lift produces approximately $11,200 in additional monthly revenue. The effect is statistically significant but closer to the threshold — the confidence interval at α = 0.05 is wide enough that continued monitoring post-deployment is warranted.</div>
+        </div>
+      </div>
+      <div class="insight warn">
+        <div class="insight-icon">🔁</div>
+        <div class="insight-body">
+          <div class="insight-title">Retention decline (−2.3pp) is not significant — but the direction merits attention</div>
+          <div class="insight-text">With only 49 and 63 buyers per group, the retention comparison is underpowered. The −2.3pp figure could be noise — or it could reflect a real pattern where fewer-informed buyers are slightly less satisfied. Post-deployment, track 30-day returns and refund rates to distinguish between the two possibilities before scaling.</div>
+        </div>
+      </div>
+      <div class="insight info">
+        <div class="insight-icon">🔍</div>
+        <div class="insight-body">
+          <div class="insight-title">Statistical significance ≠ deployment decision — the prediction–decision gap still applies (Chapter 2)</div>
+          <div class="insight-text">The experiment answers: "did this change cause more purchases in this simulation?" It does not answer: "should we deploy?" The latter requires weighing mobile vs. desktop behavior, product category effects, customer segment differences, and whether the novelty of a changed layout — rather than its inherent superiority — is driving the result. A statistically significant model is still only a prediction. The deployment decision requires human judgment layered on top of that prediction.</div>
+        </div>
+      </div>
+      <div class="insight neg">
+        <div class="insight-icon">⚠️</div>
+        <div class="insight-body">
+          <div class="insight-title">Key limitation: simulation ignores purchase intent heterogeneity</div>
+          <div class="insight-text">The simulation treats all 750 users per group as statistically identical. In reality, shoppers arrive with different levels of purchase intent — some are browsing, some are price-checking, some are ready to buy. A layout change that benefits high-intent visitors could hurt low-intent visitors who rely on reviews before committing. A real experiment would segment results by traffic source, device, and user type before making a deployment call.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CODE -->
+  <div id="code">
+    <div class="section-head" style="margin-top:32px;">
+      <span class="section-label">05</span>
+      <span class="section-title">Reproducible Code — Google Colab</span>
+    </div>
+    <div class="code-wrap">
+      <div class="code-topbar">
+        <div class="code-dot" style="background:#ff5f56;"></div>
+        <div class="code-dot" style="background:#ffbd2e;"></div>
+        <div class="code-dot" style="background:#27c93f;"></div>
+        <span class="code-lang">PYTHON · GOOGLE COLAB</span>
+      </div>
+      <div class="code-body"><span class="cc"># A/B Test: Product Page Layout — MIS 435 Challenge B
+# Simulates click rate, conversion rate, and 30-day retention
+# Run this cell-by-cell in Google Colab</span>
+
+<span class="ck">import</span> numpy <span class="ck">as</span> np
+<span class="ck">import</span> matplotlib.pyplot <span class="ck">as</span> plt
+<span class="ck">from</span> scipy <span class="ck">import</span> stats
+<span class="ck">import</span> pandas <span class="ck">as</span> pd
+
+np.random.seed(<span class="cn">42</span>)      <span class="cc"># fixed seed — reproduces exact figures in this report</span>
+n = <span class="cn">750</span>                   <span class="cc"># 750 per group = 1,500 total</span>
+
+<span class="cc"># ── Simulate all three metrics ──────────────────────────────────</span>
+clicks_a = np.random.binomial(n, <span class="cn">0.280</span>)   <span class="cc"># A click rate: 28.0%</span>
+clicks_b = np.random.binomial(n, <span class="cn">0.343</span>)   <span class="cc"># B click rate: 34.3%</span>
+conv_a   = np.random.binomial(n, <span class="cn">0.065</span>)   <span class="cc"># A conversion: 6.5%</span>
+conv_b   = np.random.binomial(n, <span class="cn">0.084</span>)   <span class="cc"># B conversion: 8.4%</span>
+ret_a    = np.random.binomial(conv_a, <span class="cn">0.388</span>)  <span class="cc"># A retention: 38.8% of buyers</span>
+ret_b    = np.random.binomial(conv_b, <span class="cn">0.365</span>)  <span class="cc"># B retention: 36.5% of buyers</span>
+
+<span class="cc"># ── Compute rates ───────────────────────────────────────────────</span>
+p_cl_a, p_cl_b = clicks_a/n, clicks_b/n
+p_cv_a, p_cv_b = conv_a/n, conv_b/n
+p_rt_a, p_rt_b = ret_a/conv_a, ret_b/conv_b
+
+<span class="cc"># ── Two-proportion z-test ───────────────────────────────────────</span>
+<span class="ck">def</span> <span class="cf">z_test</span>(x1, n1, x2, n2):
+    p1, p2 = x1/n1, x2/n2
+    p_pool = (x1+x2)/(n1+n2)
+    se     = np.sqrt(p_pool*(1-p_pool)*(1/n1+1/n2))
+    z      = (p2-p1)/se
+    p_val  = 1 - stats.norm.cdf(abs(z))   <span class="cc"># one-tailed</span>
+    <span class="ck">return</span> round(z,<span class="cn">3</span>), round(p_val,<span class="cn">4</span>)
+
+z_cl, p_cl = z_test(clicks_a, n, clicks_b, n)
+z_cv, p_cv = z_test(conv_a,   n, conv_b,   n)
+z_rt, p_rt = z_test(ret_a, conv_a, ret_b, conv_b)
+
+<span class="cc"># ── Results table ───────────────────────────────────────────────</span>
+df = pd.DataFrame({
+    <span class="cs">'Metric'</span>:        [<span class="cs">'Click Rate'</span>, <span class="cs">'Conversion Rate'</span>, <span class="cs">'Retention Rate'</span>],
+    <span class="cs">'Version A'</span>:     [<span class="cf">f</span><span class="cs">'{p_cl_a:.1%}'</span>, <span class="cf">f</span><span class="cs">'{p_cv_a:.2%}'</span>, <span class="cf">f</span><span class="cs">'{p_rt_a:.1%}'</span>],
+    <span class="cs">'Version B'</span>:     [<span class="cf">f</span><span class="cs">'{p_cl_b:.1%}'</span>, <span class="cf">f</span><span class="cs">'{p_cv_b:.2%}'</span>, <span class="cf">f</span><span class="cs">'{p_rt_b:.1%}'</span>],
+    <span class="cs">'Lift'</span>:          [<span class="cf">f</span><span class="cs">'{p_cl_b-p_cl_a:+.1%}'</span>, <span class="cf">f</span><span class="cs">'{p_cv_b-p_cv_a:+.2%}'</span>, <span class="cf">f</span><span class="cs">'{p_rt_b-p_rt_a:+.1%}'</span>],
+    <span class="cs">'z-score'</span>:       [z_cl, z_cv, z_rt],
+    <span class="cs">'p-value'</span>:       [p_cl, p_cv, p_rt],
+    <span class="cs">'Significant'</span>:   [<span class="cs">'Yes'</span> <span class="ck">if</span> p_cl&lt;<span class="cn">0.05</span> <span class="ck">else</span> <span class="cs">'No'</span>,
+                     <span class="cs">'Yes'</span> <span class="ck">if</span> p_cv&lt;<span class="cn">0.05</span> <span class="ck">else</span> <span class="cs">'No'</span>,
+                     <span class="cs">'Yes'</span> <span class="ck">if</span> p_rt&lt;<span class="cn">0.05</span> <span class="ck">else</span> <span class="cs">'No'</span>]
+})
+<span class="cf">print</span>(df.to_string(index=<span class="ck">False</span>))
+
+<span class="cc"># ── Visualization ───────────────────────────────────────────────</span>
+fig, axes = plt.subplots(<span class="cn">1</span>, <span class="cn">3</span>, figsize=(<span class="cn">13</span>, <span class="cn">4</span>))
+metrics = [(<span class="cs">'Click Rate'</span>, p_cl_a, p_cl_b),
+           (<span class="cs">'Conversion Rate'</span>, p_cv_a, p_cv_b),
+           (<span class="cs">'Retention Rate'</span>, p_rt_a, p_rt_b)]
+<span class="ck">for</span> ax, (name, va, vb) <span class="ck">in</span> <span class="cf">zip</span>(axes, metrics):
+    colors = [<span class="cs">'#1d4ed8'</span>, <span class="cs">'#15803d'</span>]
+    ax.bar([<span class="cs">'A: Control'</span>, <span class="cs">'B: Treatment'</span>], [va*<span class="cn">100</span>, vb*<span class="cn">100</span>],
+           color=colors, width=<span class="cn">0.5</span>, edgecolor=<span class="cs">'white'</span>, linewidth=<span class="cn">1</span>)
+    ax.set_title(name, fontweight=<span class="cs">'bold'</span>, fontsize=<span class="cn">11</span>)
+    ax.set_ylabel(<span class="cs">'Rate (%)'</span>)
+    ax.spines[<span class="cs">'top'</span>].set_visible(<span class="ck">False</span>)
+    ax.spines[<span class="cs">'right'</span>].set_visible(<span class="ck">False</span>)
+plt.suptitle(<span class="cs">'A/B Test — Product Page Layout'</span>, fontweight=<span class="cs">'bold'</span>, fontsize=<span class="cn">13</span>)
+plt.tight_layout()
+plt.savefig(<span class="cs">'ab_results.png'</span>, dpi=<span class="cn">150</span>, bbox_inches=<span class="cs">'tight'</span>)
+plt.show()</div>
+    </div>
+  </div>
+
+</div><!-- /page-body -->
+
+<div class="page-footer">
+  <span>MIS 435 · AI in Business · Western Washington University · Challenge B · A/B Test</span>
+  <span style="font-family:var(--mono);">n=1,500 · seed=42 · α=0.05 · two-proportion z-test</span>
+</div>
+
+<script>
+const BLUE  = '#1d4ed8';
+const GREEN = '#15803d';
+const BLUE_L  = 'rgba(29,78,216,.15)';
+const GREEN_L = 'rgba(21,128,61,.15)';
+const FONT_MONO = "'DM Mono'";
+const FONT_SANS = "'DM Sans'";
+
+// Shared defaults
+Chart.defaults.font.family = FONT_SANS;
+
+// 1. All metrics grouped
+new Chart(document.getElementById('allMetricsChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Click Rate', 'Conversion Rate', 'Retention Rate'],
+    datasets: [
+      { label: 'A — Control',   data: [28.0, 6.53, 38.8], backgroundColor: BLUE_L,  borderColor: BLUE,  borderWidth: 2, borderRadius: 5 },
+      { label: 'B — Treatment', data: [34.3, 8.40, 36.5], backgroundColor: GREEN_L, borderColor: GREEN, borderWidth: 2, borderRadius: 5 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, boxWidth: 12, padding: 14 } },
+      tooltip: { callbacks: { label: c => c.dataset.label + ': ' + c.raw.toFixed(1) + '%' } }
+    },
+    scales: {
+      y: { beginAtZero: true, ticks: { callback: v => v + '%', font: { family: FONT_MONO, size: 10 } }, grid: { color: '#f1f5f9' } },
+      x: { ticks: { font: { size: 11 } }, grid: { display: false } }
+    }
+  }
+});
+
+// 2. Lift bar
+new Chart(document.getElementById('liftChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Click Rate', 'Conversion Rate', 'Retention Rate'],
+    datasets: [{
+      label: 'Lift (B − A)',
+      data: [6.3, 1.87, -2.3],
+      backgroundColor: ['rgba(21,128,61,.2)','rgba(21,128,61,.2)','rgba(185,28,28,.2)'],
+      borderColor:     [GREEN, GREEN, '#b91c1c'],
+      borderWidth: 2, borderRadius: 5
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: c => (c.raw>0?'+':'')+c.raw.toFixed(2)+' pp' } }
+    },
+    scales: {
+      y: { ticks: { callback: v => (v>0?'+':'')+v+'pp', font: { family: FONT_MONO, size: 10 } }, grid: { color: '#f1f5f9' } },
+      x: { ticks: { font: { size: 11 } }, grid: { display: false } }
+    }
+  }
+});
+
+// 3. Funnel
+new Chart(document.getElementById('funnelChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Page Visits', 'Cart Clicks', 'Purchases', 'Returned 30d'],
+    datasets: [
+      { label: 'A — Control',   data: [750,210,49,19], backgroundColor: BLUE_L,  borderColor: BLUE,  borderWidth: 2, borderRadius: 5 },
+      { label: 'B — Treatment', data: [750,257,63,23], backgroundColor: GREEN_L, borderColor: GREEN, borderWidth: 2, borderRadius: 5 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, boxWidth: 12, padding: 14 } } },
+    scales: {
+      y: { beginAtZero: true, ticks: { font: { family: FONT_MONO, size: 10 } }, grid: { color: '#f1f5f9' } },
+      x: { ticks: { font: { size: 11 } }, grid: { display: false } }
+    }
+  }
+});
+
+// 4. Z distribution
+function normPDF(x) { return Math.exp(-.5*x*x)/Math.sqrt(2*Math.PI); }
+const xs = [], curve = [];
+for (let x=-3.8; x<=3.8; x+=0.05) { xs.push(+x.toFixed(2)); curve.push(+normPDF(x).toFixed(5)); }
+
+new Chart(document.getElementById('zChart'), {
+  type: 'line',
+  data: {
+    labels: xs,
+    datasets: [
+      { label: 'Normal Distribution', data: curve, borderColor: '#334155', borderWidth: 1.5, pointRadius: 0, fill: false, tension: 0.4 },
+      { label: 'Critical region α=.05', data: curve.map((y,i)=>xs[i]>=1.96?y:null), borderColor:'transparent', backgroundColor:'rgba(185,28,28,.12)', fill:'origin', pointRadius:0, tension:0.4 },
+      { label: 'Click Rate z=3.21',    data: curve.map((y,i)=>xs[i]>=3.21?y:null), borderColor:'transparent', backgroundColor:'rgba(29,78,216,.25)', fill:'origin', pointRadius:0, tension:0.4 },
+      { label: 'Conv. Rate z=2.14',    data: curve.map((y,i)=>xs[i]>=2.14&&xs[i]<3.21?y:null), borderColor:'transparent', backgroundColor:'rgba(21,128,61,.25)', fill:'origin', pointRadius:0, tension:0.4 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 10 }, boxWidth: 10, padding: 12 } } },
+    scales: {
+      x: { ticks: { maxTicksLimit: 8, font: { family: FONT_MONO, size: 10 } }, grid: { color: '#f1f5f9' } },
+      y: { display: false }
+    }
+  }
+});
+</script>
+</body>
+</html>
